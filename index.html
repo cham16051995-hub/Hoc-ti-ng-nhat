@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17150f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Học tiếng Nhật">
+<meta name="description" content="Học tiếng Nhật cho người Việt mới bắt đầu: bảng Hiragana, Katakana có phát âm, flashcard từ vựng N5 và trắc nghiệm.">
+<title>Học tiếng Nhật</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23c8372d'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E3%81%82%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f3ea; --surface:#fffdf8; --surface-2:#f0eadd; --ink:#1f1b16; --muted:#6b6357;
+  --line:#e2d9c8; --accent:#c8372d; --accent-ink:#fff; --accent-soft:#f6dcd8;
+  --indigo:#2d4a7a; --indigo-soft:#dde5f2; --ok:#2f7d4f; --ok-soft:#d9efe1; --bad:#b4372c; --bad-soft:#f7dcd8;
+  --shadow:0 1px 2px rgba(60,40,20,.06),0 4px 14px rgba(60,40,20,.07);
+  --radius:16px; --font:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --jp:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  --nav-h:64px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17150f; --surface:#211e17; --surface-2:#2b271f; --ink:#ede6d8; --muted:#a59c8c;
+    --line:#3a352b; --accent:#e0564a; --accent-soft:#4a2420; --indigo:#8fa9d6; --indigo-soft:#253147;
+    --ok:#5cbf83; --ok-soft:#1f3a2a; --bad:#ef7468; --bad-soft:#4a2420; --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17150f; --surface:#211e17; --surface-2:#2b271f; --ink:#ede6d8; --muted:#a59c8c;
+  --line:#3a352b; --accent:#e0564a; --accent-soft:#4a2420; --indigo:#8fa9d6; --indigo-soft:#253147;
+  --ok:#5cbf83; --ok-soft:#1f3a2a; --bad:#ef7468; --bad-soft:#4a2420; --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;
+  -webkit-tap-highlight-color:transparent;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px)}
+.jp{font-family:var(--jp)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+h1,h2,h3{margin:0;line-height:1.25}
+
+/* Header */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+.top-in{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.seal{width:38px;height:38px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;
+  font-family:var(--jp);font-weight:700;font-size:22px;flex:none}
+.brand h1{font-size:17px;font-weight:700}
+.brand p{margin:0;font-size:12.5px;color:var(--muted)}
+.streak{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+
+main{max-width:960px;margin:0 auto;padding:16px}
+.view{display:none;animation:fade .25s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 12px}
+.section-title h2{font-size:22px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+
+/* Bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)}
+.nav-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{background:none;border:0;height:var(--nav-h);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;font-size:12px;font-weight:500;color:var(--muted)}
+.nav button .ic{font-family:var(--jp);font-size:20px;line-height:1;font-weight:700}
+.nav button[aria-selected="true"]{color:var(--accent)}
+.nav button[aria-selected="true"] .ic{transform:translateY(-1px)}
+
+/* Controls */
+.seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;padding:8px 16px;border-radius:9px;font-weight:600;font-size:15px;color:var(--muted);min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:8px 14px;font-size:14px;font-weight:500;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--indigo-soft);border-color:var(--indigo);color:var(--indigo)}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:600;font-size:15px;min-height:46px;background:var(--surface-2);color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.bad{background:var(--bad-soft);color:var(--bad)}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* Kana grid */
+.kana-block{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:16px;box-shadow:var(--shadow)}
+.kana-block h3{font-size:16px;margin-bottom:4px}
+.kana-block .sub{font-size:13px;color:var(--muted);margin:0 0 12px}
+.kana-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.kana-grid.cols3{grid-template-columns:repeat(3,1fr)}
+.kana-cell{position:relative;border:1px solid var(--line);background:var(--bg);border-radius:12px;aspect-ratio:1/1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;transition:transform .1s,background .15s}
+.kana-grid.cols3 .kana-cell{aspect-ratio:auto;min-height:76px}
+.kana-cell .ch{font-family:var(--jp);font-size:clamp(26px,7vw,40px);font-weight:500;line-height:1.1}
+.kana-cell .ro{font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+.hide-romaji .kana-cell .ro{visibility:hidden}
+.kana-cell.empty{visibility:hidden}
+.kana-cell:active{transform:scale(.94)}
+.kana-cell.playing{background:var(--accent-soft);border-color:var(--accent)}
+.kana-cell.known::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.mark-mode .kana-cell{border-style:dashed}
+.mark-mode .kana-cell.known{background:var(--ok-soft);border-style:solid;border-color:var(--ok)}
+.kana-count{font-size:14px;color:var(--muted);font-weight:500}
+
+/* Flashcard */
+.fc-wrap{max-width:520px;margin:0 auto}
+.fc-meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:10px}
+.card{perspective:1200px;height:min(58vh,380px);margin-bottom:14px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.card-in{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.card.flipped .card-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg);background:linear-gradient(180deg,var(--surface),var(--surface-2))}
+.face .tag{position:absolute;top:16px;left:16px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--indigo-soft);color:var(--indigo)}
+.face .status{position:absolute;top:16px;right:16px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.status.known{background:var(--ok-soft);color:var(--ok)}
+.status.learning{background:var(--bad-soft);color:var(--bad)}
+.face .word{font-family:var(--jp);font-size:clamp(48px,14vw,76px);font-weight:500;line-height:1.15}
+.face .reading{font-family:var(--jp);font-size:24px;color:var(--muted);margin-top:6px}
+.face .romaji{font-size:16px;color:var(--muted);margin-top:4px;letter-spacing:.02em}
+.face .meaning{font-size:clamp(26px,7vw,34px);font-weight:700;margin-top:14px;color:var(--accent)}
+.face .tap{position:absolute;bottom:14px;font-size:13px;color:var(--muted)}
+.speak-btn{position:absolute;bottom:12px;right:12px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surface);
+  display:grid;place-items:center;font-size:20px}
+.fc-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fc-nav{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.fc-nav .btn{min-width:64px}
+.progress{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.progress > span{display:block;height:100%;background:var(--accent);border-radius:inherit;transition:width .3s}
+.progress.ok > span{background:var(--ok)}
+.progress.indigo > span{background:var(--indigo)}
+.empty-state{text-align:center;padding:40px 20px;background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius)}
+
+/* Quiz */
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mode{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);
+  display:flex;gap:14px;align-items:center}
+.mode .big{font-family:var(--jp);font-size:30px;width:56px;height:56px;border-radius:14px;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;flex:none;font-weight:700}
+.mode:nth-child(2) .big{background:var(--indigo-soft);color:var(--indigo)}
+.mode:nth-child(3) .big{background:var(--ok-soft);color:var(--ok)}
+.mode:nth-child(4) .big{background:var(--surface-2);color:var(--ink)}
+.mode b{display:block;font-size:16px}
+.mode small{color:var(--muted);font-size:13px}
+.q-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:8px;gap:10px}
+.q-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px 18px;text-align:center;margin:14px 0;box-shadow:var(--shadow);position:relative}
+.q-card .ask{font-size:14px;color:var(--muted);margin-bottom:8px}
+.q-card .prompt{font-size:clamp(30px,9vw,48px);font-weight:600;line-height:1.2}
+.q-card .prompt.jp{font-size:clamp(56px,16vw,88px);font-weight:500}
+.q-card .prompt.text{font-size:clamp(24px,6.5vw,32px)}
+.q-card .speak-btn{bottom:auto;top:12px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 10px;min-height:64px;font-size:18px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .15s,border-color .15s}
+.choice .jp{font-size:22px;font-weight:500}
+.choice small{font-size:13px;color:var(--muted);font-weight:500}
+.choice.correct{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.choice.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.choice:disabled{cursor:default}
+.feedback{min-height:52px;margin:12px 0;padding:12px 14px;border-radius:12px;font-weight:500;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.result{text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px 18px;box-shadow:var(--shadow)}
+.score-ring{width:150px;height:150px;margin:8px auto 14px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.score-ring > div{width:120px;height:120px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:32px;font-weight:700}
+.review{text-align:left;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.review li{margin-bottom:6px}
+.row-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+
+/* Progress */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat .label{font-size:14px;color:var(--muted);font-weight:500}
+.stat .num{font-size:28px;font-weight:700;margin:2px 0 10px}
+.stat .num small{font-size:15px;color:var(--muted);font-weight:500}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.panel h3{font-size:16px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tips{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
+.tips li{margin-bottom:6px}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:50;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (min-width:700px){
+  .kana-grid{gap:10px;max-width:640px}
+  .kana-block{padding:20px}
+  main{padding:24px}
+  .choice{min-height:76px;font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="seal" aria-hidden="true">あ</div>
+    <div class="brand">
+      <h1>Học tiếng Nhật</h1>
+      <p>Dành cho người Việt mới bắt đầu</p>
+    </div>
+    <div class="streak" title="Số ngày học liên tiếp">🔥 <span id="streakNum">0</span> ngày</div>
+  </div>
+</header>
+
+<main>
+  <!-- BẢNG CHỮ -->
+  <section class="view active" id="view-kana" aria-label="Bảng chữ cái">
+    <div class="section-title">
+      <h2>Bảng chữ cái</h2>
+      <span class="kana-count" id="kanaCount"></span>
+    </div>
+    <p class="hint">Chạm vào một chữ để nghe phát âm. Bật “Đánh dấu đã thuộc” rồi chạm để ghi nhớ những chữ bạn đã thuộc.</p>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Chọn bảng chữ">
+        <button data-script="h" aria-pressed="true">Hiragana</button>
+        <button data-script="k" aria-pressed="false">Katakana</button>
+      </div>
+      <button class="chip" id="toggleRomaji" aria-pressed="false">Ẩn phiên âm</button>
+      <button class="chip" id="toggleMark" aria-pressed="false">✓ Đánh dấu đã thuộc</button>
+    </div>
+    <div id="kanaArea"></div>
+  </section>
+
+  <!-- FLASHCARD -->
+  <section class="view" id="view-cards" aria-label="Flashcard">
+    <div class="section-title">
+      <h2>Flashcard N5</h2>
+      <span class="kana-count" id="cardKnownCount"></span>
+    </div>
+    <p class="hint">Chạm vào thẻ để lật. Vuốt phải = đã nhớ, vuốt trái = chưa nhớ.</p>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Lọc thẻ">
+        <button data-filter="all" aria-pressed="true">Tất cả</button>
+        <button data-filter="learning" aria-pressed="false">Chưa nhớ</button>
+        <button data-filter="new" aria-pressed="false">Chưa học</button>
+      </div>
+      <button class="chip" id="shuffleCards">🔀 Xáo trộn</button>
+      <button class="chip" id="frontMode" aria-pressed="false">Mặt trước: tiếng Nhật</button>
+    </div>
+    <div class="fc-wrap" id="fcArea"></div>
+  </section>
+
+  <!-- TRẮC NGHIỆM -->
+  <section class="view" id="view-quiz" aria-label="Trắc nghiệm">
+    <div id="quizArea"></div>
+  </section>
+
+  <!-- TIẾN ĐỘ -->
+  <section class="view" id="view-progress" aria-label="Tiến độ">
+    <div class="section-title"><h2>Tiến độ học</h2></div>
+    <p class="hint">Tiến độ được lưu ngay trên thiết bị này (trình duyệt). Dùng cùng trình duyệt để giữ kết quả.</p>
+    <div id="progressArea"></div>
+  </section>
+</main>
+
+<nav class="nav" aria-label="Điều hướng">
+  <div class="nav-in" role="tablist">
+    <button role="tab" data-view="kana" aria-selected="true"><span class="ic">あ</span>Bảng chữ</button>
+    <button role="tab" data-view="cards" aria-selected="false"><span class="ic">単</span>Flashcard</button>
+    <button role="tab" data-view="quiz" aria-selected="false"><span class="ic">問</span>Trắc nghiệm</button>
+    <button role="tab" data-view="progress" aria-selected="false"><span class="ic">績</span>Tiến độ</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ========== DỮ LIỆU ========== */
+const GOJUON = [
+  ['あいうえお','a i u e o'], ['かきくけこ','ka ki ku ke ko'], ['さしすせそ','sa shi su se so'],
+  ['たちつてと','ta chi tsu te to'], ['なにぬねの','na ni nu ne no'], ['はひふへほ','ha hi fu he ho'],
+  ['まみむめも','ma mi mu me mo'], ['や・ゆ・よ','ya - yu - yo'], ['らりるれろ','ra ri ru re ro'],
+  ['わ・・・を','wa - - - wo'], ['ん・・・・','n - - - -']
+];
+const DAKUTEN = [
+  ['がぎぐげご','ga gi gu ge go'], ['ざじずぜぞ','za ji zu ze zo'], ['だぢづでど','da ji zu de do'],
+  ['ばびぶべぼ','ba bi bu be bo'], ['ぱぴぷぺぽ','pa pi pu pe po']
+];
+const YOON = [
+  ['きゃきゅきょ','kya kyu kyo'], ['しゃしゅしょ','sha shu sho'], ['ちゃちゅちょ','cha chu cho'],
+  ['にゃにゅにょ','nya nyu nyo'], ['ひゃひゅひょ','hya hyu hyo'], ['みゃみゅみょ','mya myu myo'],
+  ['りゃりゅりょ','rya ryu ryo'], ['ぎゃぎゅぎょ','gya gyu gyo'], ['じゃじゅじょ','ja ju jo'],
+  ['びゃびゅびょ','bya byu byo'], ['ぴゃぴゅぴょ','pya pyu pyo']
+];
+const toKata = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+
+function buildRows(rows, size){
+  return rows.map(([k, r]) => {
+    const ro = r.split(' ');
+    const chars = size === 2 ? k.match(/../g) : [...k];
+    return chars.map((c, i) => (c === '・' ? null : {h: c, ro: ro[i]}));
+  });
+}
+const KANA = {
+  basic: buildRows(GOJUON, 1),
+  dakuten: buildRows(DAKUTEN, 1),
+  yoon: buildRows(YOON, 2)
+};
+const flat = rows => rows.flat().filter(Boolean);
+const BASIC_COUNT = flat(KANA.basic).length; // 46
+
+const VOCAB = [
+  ['水','みず','mizu','nước','Danh từ'], ['火','ひ','hi','lửa','Danh từ'], ['山','やま','yama','núi','Danh từ'],
+  ['川','かわ','kawa','sông','Danh từ'], ['木','き','ki','cây, gỗ','Danh từ'], ['人','ひと','hito','người','Danh từ'],
+  ['子ども','こども','kodomo','trẻ em','Danh từ'], ['友だち','ともだち','tomodachi','bạn bè','Danh từ'],
+  ['先生','せんせい','sensei','giáo viên','Danh từ'], ['学生','がくせい','gakusei','học sinh, sinh viên','Danh từ'],
+  ['学校','がっこう','gakkō','trường học','Danh từ'], ['本','ほん','hon','sách','Danh từ'],
+  ['犬','いぬ','inu','con chó','Danh từ'], ['猫','ねこ','neko','con mèo','Danh từ'], ['魚','さかな','sakana','con cá','Danh từ'],
+  ['肉','にく','niku','thịt','Danh từ'], ['ご飯','ごはん','gohan','cơm, bữa ăn','Danh từ'], ['お茶','おちゃ','ocha','trà','Danh từ'],
+  ['家','いえ','ie','nhà, ngôi nhà','Danh từ'], ['駅','えき','eki','nhà ga','Danh từ'], ['電車','でんしゃ','densha','tàu điện','Danh từ'],
+  ['車','くるま','kuruma','xe ô tô','Danh từ'], ['お金','おかね','okane','tiền','Danh từ'], ['時間','じかん','jikan','thời gian','Danh từ'],
+  ['今日','きょう','kyō','hôm nay','Danh từ'], ['明日','あした','ashita','ngày mai','Danh từ'], ['昨日','きのう','kinō','hôm qua','Danh từ'],
+  ['朝','あさ','asa','buổi sáng','Danh từ'], ['夜','よる','yoru','buổi tối, ban đêm','Danh từ'], ['雨','あめ','ame','mưa','Danh từ'],
+  ['天気','てんき','tenki','thời tiết','Danh từ'], ['日本','にほん','nihon','Nhật Bản','Danh từ'], ['日本語','にほんご','nihongo','tiếng Nhật','Danh từ'],
+  ['名前','なまえ','namae','tên','Danh từ'],
+  ['食べる','たべる','taberu','ăn','Động từ'], ['飲む','のむ','nomu','uống','Động từ'], ['見る','みる','miru','nhìn, xem','Động từ'],
+  ['行く','いく','iku','đi','Động từ'], ['来る','くる','kuru','đến','Động từ'], ['帰る','かえる','kaeru','về, trở về','Động từ'],
+  ['書く','かく','kaku','viết','Động từ'], ['読む','よむ','yomu','đọc','Động từ'], ['聞く','きく','kiku','nghe, hỏi','Động từ'],
+  ['話す','はなす','hanasu','nói chuyện','Động từ'], ['買う','かう','kau','mua','Động từ'],
+  ['大きい','おおきい','ōkii','to, lớn','Tính từ'], ['小さい','ちいさい','chiisai','nhỏ, bé','Tính từ'],
+  ['高い','たかい','takai','cao, đắt','Tính từ'], ['安い','やすい','yasui','rẻ','Tính từ'], ['新しい','あたらしい','atarashii','mới','Tính từ']
+].map(([w, r, ro, m, t], id) => ({id, w, r, ro, m, t}));
+
+/* ========== LƯU TIẾN ĐỘ ========== */
+const KEY = 'hoc-tieng-nhat-v1';
+const today = () => new Date().toLocaleDateString('sv-SE');
+function defaultState(){
+  return {kanaKnown:{}, cards:{}, quiz:{best:{}, history:[]}, streak:{last:null, count:0}, days:[], prefs:{}};
+}
+let S = defaultState();
+try{
+  const raw = localStorage.getItem(KEY);
+  if(raw) S = Object.assign(defaultState(), JSON.parse(raw));
+}catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function touchDay(){
+  const t = today();
+  if(S.streak.last === t) return;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  S.streak.count = S.streak.last === y.toLocaleDateString('sv-SE') ? S.streak.count + 1 : 1;
+  S.streak.last = t;
+  if(!S.days.includes(t)) S.days.push(t);
+  save(); renderStreak();
+}
+function renderStreak(){
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const alive = S.streak.last === today() || S.streak.last === y.toLocaleDateString('sv-SE');
+  document.getElementById('streakNum').textContent = alive ? S.streak.count : 0;
+}
+
+/* ========== TIỆN ÍCH ========== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ========== PHÁT ÂM ========== */
+let jaVoice = null, warnedVoice = false;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang));
+  jaVoice = vs.find(v => /google|kyoko|otoya|haruka|nanami/i.test(v.name)) || vs[0] || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text){
+  if(!('speechSynthesis' in window)){ toast('Trình duyệt này không hỗ trợ phát âm.'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ja-JP'; u.rate = 0.8;
+  if(jaVoice) u.voice = jaVoice;
+  else if(!warnedVoice){ warnedVoice = true; toast('Chưa thấy giọng tiếng Nhật trên máy. Có thể cần cài thêm giọng đọc tiếng Nhật trong Cài đặt.'); }
+  speechSynthesis.speak(u);
+  touchDay();
+}
+
+/* ========== ĐIỀU HƯỚNG ========== */
+function showView(name){
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  document.querySelectorAll('.nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === name));
+  if(name === 'progress') renderProgress();
+  if(name === 'cards') renderCard();
+  S.prefs.tab = name; save();
+  $('#toast').classList.remove('show');
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+
+/* ========== BẢNG CHỮ ========== */
+let script = S.prefs.script || 'h', markMode = false;
+const kanaArea = $('#kanaArea');
+function charOf(item){ return script === 'h' ? item.h : toKata(item.h); }
+function renderKana(){
+  const blocks = [
+    ['Âm cơ bản (Gojūon)', 'Bảng 46 chữ cái cơ bản, nên học thuộc trước tiên.', KANA.basic, 5],
+    ['Âm đục và âm bán đục (Dakuten・Handakuten)', 'Thêm dấu ゛ hoặc ゜ vào chữ cơ bản để đổi âm.', KANA.dakuten, 5],
+    ['Âm ghép (Yōon)', 'Ghép chữ cột “i” với ゃ・ゅ・ょ viết nhỏ.', KANA.yoon, 3]
+  ];
+  kanaArea.className = (S.prefs.hideRomaji ? 'hide-romaji ' : '') + (markMode ? 'mark-mode' : '');
+  kanaArea.innerHTML = blocks.map(([title, sub, rows, cols]) => `
+    <div class="kana-block">
+      <h3>${title}</h3><p class="sub">${sub}</p>
+      <div class="kana-grid ${cols === 3 ? 'cols3' : ''}">
+        ${rows.flat().map(it => it ? (() => { const c = charOf(it); return `
+          <button class="kana-cell ${S.kanaKnown[c] ? 'known' : ''}" data-ch="${c}" aria-label="${c}, đọc là ${it.ro}">
+            <span class="ch">${c}</span><span class="ro">${it.ro}</span></button>`; })()
+          : '<span class="kana-cell empty"></span>').join('')}
+      </div>
+    </div>`).join('');
+  updateKanaCount();
+}
+function updateKanaCount(){
+  const n = flat(KANA.basic).filter(it => S.kanaKnown[charOf(it)]).length;
+  $('#kanaCount').textContent = `Đã thuộc ${n}/${BASIC_COUNT} chữ cơ bản`;
+}
+kanaArea.addEventListener('click', e => {
+  const cell = e.target.closest('.kana-cell[data-ch]'); if(!cell) return;
+  const c = cell.dataset.ch;
+  if(markMode){
+    if(S.kanaKnown[c]) delete S.kanaKnown[c]; else S.kanaKnown[c] = true;
+    cell.classList.toggle('known', !!S.kanaKnown[c]);
+    save(); updateKanaCount(); touchDay();
+  } else {
+    speak(c);
+    cell.classList.add('playing'); setTimeout(() => cell.classList.remove('playing'), 600);
+  }
+});
+document.querySelectorAll('[data-script]').forEach(b => b.addEventListener('click', () => {
+  script = b.dataset.script; S.prefs.script = script; save();
+  document.querySelectorAll('[data-script]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderKana();
+}));
+$('#toggleRomaji').addEventListener('click', e => {
+  S.prefs.hideRomaji = !S.prefs.hideRomaji; save();
+  e.currentTarget.setAttribute('aria-pressed', !!S.prefs.hideRomaji);
+  kanaArea.classList.toggle('hide-romaji', !!S.prefs.hideRomaji);
+});
+$('#toggleMark').addEventListener('click', e => {
+  markMode = !markMode;
+  e.currentTarget.setAttribute('aria-pressed', markMode);
+  kanaArea.classList.toggle('mark-mode', markMode);
+  toast(markMode ? 'Chạm vào chữ để đánh dấu đã thuộc / bỏ đánh dấu.' : 'Đã tắt chế độ đánh dấu. Chạm để nghe phát âm.');
+});
+
+/* ========== FLASHCARD ========== */
+let fcFilter = 'all', fcOrder = VOCAB.map(v => v.id), fcIndex = 0, fcFlipped = false;
+const fcArea = $('#fcArea');
+function fcList(){
+  return fcOrder.filter(id => fcFilter === 'all' || (fcFilter === 'learning' ? S.cards[id] === 'learning' : !S.cards[id]));
+}
+function updateCardCount(){
+  const n = Object.values(S.cards).filter(v => v === 'known').length;
+  $('#cardKnownCount').textContent = `Đã nhớ ${n}/${VOCAB.length} từ`;
+}
+function renderCard(){
+  updateCardCount();
+  const list = fcList();
+  if(!list.length){
+    fcArea.innerHTML = `<div class="empty-state"><p style="font-size:40px;margin:0">🎉</p>
+      <p><b>${fcFilter === 'learning' ? 'Không còn từ nào “chưa nhớ”.' : 'Bạn đã học hết các từ mới.'}</b></p>
+      <button class="btn primary" data-filter-go="all">Xem tất cả thẻ</button></div>`;
+    return;
+  }
+  if(fcIndex >= list.length) fcIndex = 0;
+  const v = VOCAB[list[fcIndex]], st = S.cards[v.id];
+  const meaningFront = !!S.prefs.meaningFront;
+  const statusHtml = st ? `<span class="status ${st}">${st === 'known' ? 'Đã nhớ' : 'Chưa nhớ'}</span>` : '';
+  const jpFace = `<span class="word">${esc(v.w)}</span>${v.w !== v.r ? `<span class="reading">${esc(v.r)}</span>` : ''}`;
+  const front = meaningFront
+    ? `<span class="meaning" style="margin:0">${esc(v.m)}</span>`
+    : `<span class="word">${esc(v.w)}</span>`;
+  fcArea.innerHTML = `
+    <div class="fc-meta"><span>Thẻ ${fcIndex + 1} / ${list.length}</span><span>${esc(v.t)}</span></div>
+    <div class="progress" style="margin-bottom:14px"><span style="width:${(fcIndex + 1) / list.length * 100}%"></span></div>
+    <div class="card ${fcFlipped ? 'flipped' : ''}" id="card" role="button" tabindex="0" aria-label="Thẻ từ vựng, chạm để lật">
+      <div class="card-in">
+        <div class="face front"><span class="tag">${esc(v.t)}</span>${statusHtml}${front}
+          <span class="tap">Chạm để lật thẻ</span></div>
+        <div class="face back"><span class="tag">${esc(v.t)}</span>${statusHtml}
+          ${jpFace}<span class="romaji">${esc(v.ro)}</span><span class="meaning">${esc(v.m)}</span>
+          <button class="speak-btn" data-speak="${esc(v.r)}" aria-label="Nghe phát âm">🔊</button></div>
+      </div>
+    </div>
+    <div class="fc-actions">
+      <button class="btn bad" data-mark="learning">✗ Chưa nhớ</button>
+      <button class="btn ok" data-mark="known">✓ Đã nhớ</button>
+    </div>
+    <div class="fc-nav">
+      <button class="btn ghost" data-step="-1" aria-label="Thẻ trước">←</button>
+      <button class="btn" data-speak="${esc(v.r)}">🔊 Nghe phát âm</button>
+      <button class="btn ghost" data-step="1" aria-label="Thẻ sau">→</button>
+    </div>`;
+}
+function fcStep(d){
+  const n = fcList().length; if(!n) return;
+  fcIndex = (fcIndex + d + n) % n; fcFlipped = false; renderCard();
+}
+function fcMark(status){
+  const list = fcList(); if(!list.length) return;
+  const id = list[fcIndex];
+  S.cards[id] = status; save(); touchDay();
+  fcFlipped = false;
+  // Nếu bộ lọc làm thẻ biến mất khỏi danh sách thì giữ nguyên chỉ số, ngược lại sang thẻ tiếp
+  const stillIn = fcList().includes(id);
+  if(stillIn) fcIndex = (fcIndex + 1) % fcList().length;
+  renderCard();
+}
+fcArea.addEventListener('click', e => {
+  const t = e.target;
+  const sp = t.closest('[data-speak]'); if(sp){ e.stopPropagation(); speak(sp.dataset.speak); return; }
+  const mk = t.closest('[data-mark]'); if(mk){ fcMark(mk.dataset.mark); return; }
+  const st = t.closest('[data-step]'); if(st){ fcStep(+st.dataset.step); return; }
+  const go = t.closest('[data-filter-go]'); if(go){ setFilter('all'); return; }
+  const card = t.closest('#card'); if(card){ fcFlipped = !fcFlipped; card.classList.toggle('flipped', fcFlipped); }
+});
+fcArea.addEventListener('keydown', e => {
+  if(e.target.id === 'card' && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); e.target.click(); }
+});
+let tx = null, ty = null;
+fcArea.addEventListener('touchstart', e => { if(e.target.closest('#card')){ tx = e.touches[0].clientX; ty = e.touches[0].clientY; } }, {passive:true});
+fcArea.addEventListener('touchend', e => {
+  if(tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+  if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5){
+    e.preventDefault();
+    fcMark(dx > 0 ? 'known' : 'learning');
+    toast(dx > 0 ? '✓ Đã nhớ' : '✗ Chưa nhớ');
+  }
+});
+function setFilter(f){
+  fcFilter = f; fcIndex = 0; fcFlipped = false;
+  document.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', x.dataset.filter === f));
+  renderCard();
+}
+document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.filter)));
+$('#shuffleCards').addEventListener('click', () => { fcOrder = shuffle(fcOrder); fcIndex = 0; fcFlipped = false; renderCard(); toast('Đã xáo trộn thẻ'); });
+$('#frontMode').addEventListener('click', e => {
+  S.prefs.meaningFront = !S.prefs.meaningFront; save();
+  e.currentTarget.textContent = 'Mặt trước: ' + (S.prefs.meaningFront ? 'tiếng Việt' : 'tiếng Nhật');
+  e.currentTarget.setAttribute('aria-pressed', !!S.prefs.meaningFront);
+  fcFlipped = false; renderCard();
+});
+document.addEventListener('keydown', e => {
+  if(!$('#view-cards').classList.contains('active')) return;
+  if(e.key === 'ArrowRight') fcStep(1);
+  if(e.key === 'ArrowLeft') fcStep(-1);
+});
+
+/* ========== TRẮC NGHIỆM ========== */
+const QUIZ_MODES = {
+  hira: {name:'Hiragana → Phiên âm', icon:'あ', desc:'Nhìn chữ Hiragana, chọn cách đọc'},
+  kata: {name:'Katakana → Phiên âm', icon:'ア', desc:'Nhìn chữ Katakana, chọn cách đọc'},
+  vocab: {name:'Từ vựng → Nghĩa', icon:'語', desc:'Nhìn từ tiếng Nhật, chọn nghĩa tiếng Việt'},
+  rev: {name:'Nghĩa → Từ vựng', icon:'Vi', desc:'Nhìn nghĩa tiếng Việt, chọn từ tiếng Nhật'}
+};
+const Q_TOTAL = 10;
+let Q = null;
+const quizArea = $('#quizArea');
+
+function pickDistinct(pool, correct, key, n){
+  const out = [correct], seen = new Set([key(correct)]);
+  for(const it of shuffle(pool)){ if(out.length >= n) break; const k = key(it); if(!seen.has(k)){ seen.add(k); out.push(it); } }
+  return shuffle(out);
+}
+function makeQuestions(mode){
+  if(mode === 'hira' || mode === 'kata'){
+    const pool = [...flat(KANA.basic), ...flat(KANA.dakuten)];
+    return shuffle(pool).slice(0, Q_TOTAL).map(it => {
+      const ch = mode === 'hira' ? it.h : toKata(it.h);
+      const opts = pickDistinct(pool, it, x => x.ro, 4);
+      return {ask:'Chữ này đọc là gì?', prompt:ch, cls:'jp', speak:ch, answer:it.ro,
+        choices:opts.map(o => ({key:o.ro, html:esc(o.ro)})), explain:`${ch} đọc là “${it.ro}”.`};
+    });
+  }
+  return shuffle(VOCAB).slice(0, Q_TOTAL).map(v => {
+    const opts = pickDistinct(VOCAB, v, x => x.m, 4);
+    if(mode === 'vocab'){
+      return {ask:'Từ này có nghĩa là gì?', prompt:v.w, sub:v.w !== v.r ? v.r : '', cls:'jp', speak:v.r, answer:v.m,
+        choices:opts.map(o => ({key:o.m, html:esc(o.m)})), explain:`${v.w} (${v.r} – ${v.ro}) nghĩa là “${v.m}”.`};
+    }
+    return {ask:'Từ tiếng Nhật nào có nghĩa là:', prompt:v.m, cls:'text', speak:null, answer:v.m,
+      choices:opts.map(o => ({key:o.m, html:`<span class="jp">${esc(o.w)}</span>${o.w !== o.r ? `<small class="jp">${esc(o.r)}</small>` : ''}`})),
+      explain:`“${v.m}” là ${v.w} (${v.r} – ${v.ro}).`, revSpeak:v.r};
+  });
+}
+function renderQuizHome(){
+  Q = null;
+  quizArea.innerHTML = `
+    <div class="section-title"><h2>Trắc nghiệm</h2></div>
+    <p class="hint">Mỗi bài gồm ${Q_TOTAL} câu, 4 lựa chọn. Kết quả và điểm cao nhất được lưu lại.</p>
+    <div class="mode-grid">
+      ${Object.entries(QUIZ_MODES).map(([k, m]) => {
+        const best = S.quiz.best[k];
+        return `<button class="mode" data-mode="${k}">
+          <span class="big">${m.icon}</span>
+          <span><b>${m.name}</b><small>${m.desc}</small><br>
+          <small>${best != null ? `Cao nhất: <b style="display:inline;font-size:13px">${best}/${Q_TOTAL}</b>` : 'Chưa làm bài'}</small></span>
+        </button>`;
+      }).join('')}
+    </div>`;
+}
+function startQuiz(mode){
+  Q = {mode, qs:makeQuestions(mode), i:0, score:0, wrong:[], answered:false};
+  renderQuestion();
+}
+function renderQuestion(){
+  const q = Q.qs[Q.i];
+  quizArea.innerHTML = `
+    <div class="q-head"><span>${QUIZ_MODES[Q.mode].name}</span><button class="chip" data-quit>✕ Thoát</button></div>
+    <div class="q-head"><span>Câu ${Q.i + 1}/${Q.qs.length}</span><span>Điểm: <b>${Q.score}</b></span></div>
+    <div class="progress"><span style="width:${Q.i / Q.qs.length * 100}%"></span></div>
+    <div class="q-card">
+      ${q.speak ? `<button class="speak-btn" data-qspeak="${esc(q.speak)}" aria-label="Nghe phát âm">🔊</button>` : ''}
+      <div class="ask">${q.ask}</div>
+      <div class="prompt ${q.cls}">${esc(q.prompt)}</div>
+      ${q.sub ? `<div class="jp" style="color:var(--muted);font-size:20px;margin-top:4px">${esc(q.sub)}</div>` : ''}
+    </div>
+    <div class="choices">
+      ${q.choices.map(c => `<button class="choice" data-key="${esc(c.key)}">${c.html}</button>`).join('')}
+    </div>
+    <div class="feedback" id="fb"></div>
+    <button class="btn primary" id="nextQ" style="width:100%;display:none">${Q.i + 1 < Q.qs.length ? 'Câu tiếp theo →' : 'Xem kết quả'}</button>`;
+  Q.answered = false;
+}
+function answer(btn){
+  if(Q.answered) return;
+  Q.answered = true;
+  const q = Q.qs[Q.i], ok = btn.dataset.key === q.answer;
+  quizArea.querySelectorAll('.choice').forEach(b => {
+    b.disabled = true;
+    if(b.dataset.key === q.answer) b.classList.add('correct');
+  });
+  if(ok) Q.score++; else { btn.classList.add('wrong'); Q.wrong.push(q); }
+  const fb = $('#fb');
+  fb.className = 'feedback show ' + (ok ? 'ok' : 'bad');
+  fb.textContent = (ok ? '✓ Chính xác! ' : '✗ Chưa đúng. ') + q.explain;
+  if(q.speak || q.revSpeak) speak(q.speak || q.revSpeak);
+  const nx = $('#nextQ'); nx.style.display = 'block'; nx.focus({preventScroll:true});
+  nx.scrollIntoView({block:'nearest', behavior:'smooth'});
+}
+function finishQuiz(){
+  const {mode, score, wrong, qs} = Q;
+  const total = qs.length;
+  const prevBest = S.quiz.best[mode];
+  const isBest = prevBest == null || score > prevBest;
+  if(isBest) S.quiz.best[mode] = score;
+  S.quiz.history.unshift({mode, score, total, date:new Date().toISOString()});
+  S.quiz.history = S.quiz.history.slice(0, 50);
+  save(); touchDay();
+  const pct = Math.round(score / total * 100);
+  const msg = pct === 100 ? 'Xuất sắc! すごい！' : pct >= 80 ? 'Rất tốt! よくできました！' : pct >= 50 ? 'Khá tốt, cố gắng thêm nhé! がんばって！' : 'Hãy ôn lại và thử lần nữa nhé!';
+  quizArea.innerHTML = `
+    <div class="result">
+      <h2>Kết quả</h2>
+      <div class="score-ring" style="--p:${pct}"><div>${score}/${total}</div></div>
+      <p style="font-size:18px;font-weight:600;margin:0">${msg}</p>
+      ${isBest && score > 0 ? '<p style="color:var(--ok);font-weight:600">🏆 Điểm cao nhất mới!</p>' : `<p style="color:var(--muted)">Điểm cao nhất: ${S.quiz.best[mode]}/${total}</p>`}
+      ${wrong.length ? `<div class="review"><h3 style="font-size:16px;margin-bottom:8px">Cần ôn lại (${wrong.length})</h3>
+        <ul style="padding-left:20px;margin:0">${wrong.map(q => `<li>${esc(q.explain)}</li>`).join('')}</ul></div>` : ''}
+      <div class="row-btns">
+        <button class="btn primary" data-mode="${mode}">↻ Làm lại</button>
+        <button class="btn" data-home>Chọn bài khác</button>
+      </div>
+    </div>`;
+  Q = null;
+}
+quizArea.addEventListener('click', e => {
+  const t = e.target;
+  const m = t.closest('[data-mode]'); if(m){ startQuiz(m.dataset.mode); return; }
+  if(t.closest('[data-home]')){ renderQuizHome(); return; }
+  if(t.closest('[data-quit]')){ if(confirm('Thoát bài trắc nghiệm? Kết quả bài này sẽ không được lưu.')) renderQuizHome(); return; }
+  const sp = t.closest('[data-qspeak]'); if(sp){ speak(sp.dataset.qspeak); return; }
+  const c = t.closest('.choice'); if(c && Q){ answer(c); return; }
+  if(t.closest('#nextQ') && Q){ Q.i++; if(Q.i < Q.qs.length) renderQuestion(); else finishQuiz(); window.scrollTo({top:0}); }
+});
+
+/* ========== TIẾN ĐỘ ========== */
+function renderProgress(){
+  const hk = flat(KANA.basic).filter(it => S.kanaKnown[it.h]).length;
+  const kk = flat(KANA.basic).filter(it => S.kanaKnown[toKata(it.h)]).length;
+  const vk = Object.values(S.cards).filter(v => v === 'known').length;
+  const vl = Object.values(S.cards).filter(v => v === 'learning').length;
+  const stat = (label, n, total, cls) => `
+    <div class="stat"><div class="label">${label}</div>
+    <div class="num">${n}<small> / ${total}</small></div>
+    <div class="progress ${cls}"><span style="width:${total ? n / total * 100 : 0}%"></span></div></div>`;
+  const hist = S.quiz.history.slice(0, 10);
+  const fmt = iso => new Date(iso).toLocaleString('vi-VN', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+  $('#progressArea').innerHTML = `
+    <div class="stats">
+      ${stat('Hiragana đã thuộc', hk, BASIC_COUNT, '')}
+      ${stat('Katakana đã thuộc', kk, BASIC_COUNT, 'indigo')}
+      ${stat('Từ vựng đã nhớ', vk, VOCAB.length, 'ok')}
+      <div class="stat"><div class="label">Thói quen học</div>
+        <div class="num">🔥 ${$('#streakNum').textContent}<small> ngày liên tiếp</small></div>
+        <div class="label">Tổng ${S.days.length} ngày học · ${S.quiz.history.length} bài trắc nghiệm</div></div>
+    </div>
+    <div class="panel">
+      <h3>Điểm cao nhất theo dạng bài</h3>
+      <table><tbody>
+        ${Object.entries(QUIZ_MODES).map(([k, m]) => `<tr><td>${m.name}</td><td class="num">${S.quiz.best[k] != null ? S.quiz.best[k] + '/' + Q_TOTAL : '—'}</td></tr>`).join('')}
+      </tbody></table>
+    </div>
+    <div class="panel">
+      <h3>Lịch sử trắc nghiệm gần đây</h3>
+      ${hist.length ? `<table><thead><tr><th>Thời gian</th><th>Dạng bài</th><th style="text-align:right">Điểm</th></tr></thead><tbody>
+        ${hist.map(h => `<tr><td>${fmt(h.date)}</td><td>${QUIZ_MODES[h.mode].name}</td><td class="num">${h.score}/${h.total}</td></tr>`).join('')}
+      </tbody></table>` : '<p class="hint" style="margin:0">Chưa có bài nào. Hãy thử một bài trắc nghiệm!</p>'}
+    </div>
+    <div class="panel">
+      <h3>Gợi ý lộ trình</h3>
+      <ol class="tips">
+        <li>Học thuộc 46 chữ Hiragana cơ bản (mỗi ngày 1–2 hàng).</li>
+        <li>Làm trắc nghiệm Hiragana đến khi đạt 10/10 nhiều lần.</li>
+        <li>Chuyển sang Katakana, rồi học âm đục và âm ghép.</li>
+        <li>Học flashcard ${VOCAB.length} từ N5, ôn lại các từ “chưa nhớ” (hiện có ${vl} từ).</li>
+      </ol>
+    </div>
+    <button class="btn bad" id="resetAll" style="width:100%">Xóa toàn bộ tiến độ</button>`;
+  $('#resetAll').addEventListener('click', () => {
+    if(!confirm('Xóa toàn bộ tiến độ học trên thiết bị này? Không thể hoàn tác.')) return;
+    S = defaultState(); save(); renderAll(); renderProgress(); toast('Đã xóa tiến độ.');
+  });
+}
+
+/* ========== KHỞI ĐỘNG ========== */
+function renderAll(){
+  script = S.prefs.script || 'h';
+  document.querySelectorAll('[data-script]').forEach(x => x.setAttribute('aria-pressed', x.dataset.script === script));
+  $('#toggleRomaji').setAttribute('aria-pressed', !!S.prefs.hideRomaji);
+  $('#frontMode').textContent = 'Mặt trước: ' + (S.prefs.meaningFront ? 'tiếng Việt' : 'tiếng Nhật');
+  $('#frontMode').setAttribute('aria-pressed', !!S.prefs.meaningFront);
+  renderKana(); renderCard(); renderQuizHome(); renderStreak();
+}
+renderAll();
+if(S.prefs.tab && S.prefs.tab !== 'kana') showView(S.prefs.tab);
+</script>
+</body>
+</html>
